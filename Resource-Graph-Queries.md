@@ -1,4 +1,5 @@
 # Get subscription list - ID and Name
-`    resourcecontainers
+
+    resourcecontainers
     | where type == 'microsoft.resources/subscriptions'
-    | project subscriptionId, subscriptionName = name`
+    | project subscriptionId, subscriptionName = name
