@@ -1,4 +1,6 @@
 # Create VNET using CLI
+* Azure documentation - https://docs.microsoft.com/en-us/azure/virtual-network/quick-create-cli
+
 ```
 az group create \
     --name CreateVNetQS-rg \
