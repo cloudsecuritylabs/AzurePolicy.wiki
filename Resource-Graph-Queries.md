@@ -1,10 +1,12 @@
 # Get subscription list - ID and Name
-
+```
     resourcecontainers
     | where type == 'microsoft.resources/subscriptions'
     | project subscriptionId, subscriptionName = name
+```
 
 # List subnets with UDRs
+```
 resources
 | where type =~ "Microsoft.Network/routeTables"
 | mv-expand rules = properties.routes
@@ -21,3 +23,4 @@ resources
 | extend rtname = name
 | project SubcriptionName, resourceGroup, subnet_name, rtname, udrname, addressPrefix, nextHopType, nextHopIpAddress, provisioningState, hasBgpOverride
 | sort by SubcriptionName, resourceGroup asc, rtname asc, addressPrefix asc
+```
