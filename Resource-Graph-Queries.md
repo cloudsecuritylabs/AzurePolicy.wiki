@@ -36,3 +36,17 @@ resources
 | where hasRouteTable == 0
 | project vnetName, subnetName
 ```
+
+# Subnets with no route table V2
+```
+resources
+| join kind=leftouter (ResourceContainers | where type=='microsoft.resources/subscriptions' | project SubName=name, subscriptionId) on subscriptionId
+| where type == "microsoft.network/virtualnetworks"
+| project vnetName = name, subnets = (properties.subnets), SubName
+| mvexpand subnets
+| extend subnetName = (subnets.name)
+| extend hasRouteTable = isnotnull(subnets.properties.routeTable)
+| extend subscripitonName = SubName
+| where hasRouteTable == 0
+| project vnetName, subnetName, subscripitonName//, subnets.properties.routeTable
+```
