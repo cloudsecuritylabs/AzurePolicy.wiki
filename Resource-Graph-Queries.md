@@ -24,3 +24,15 @@ resources
 | project SubcriptionName, resourceGroup, subnet_name, rtname, udrname, addressPrefix, nextHopType, nextHopIpAddress, provisioningState, hasBgpOverride
 | sort by SubcriptionName, resourceGroup asc, rtname asc, addressPrefix asc
 ```
+
+# Subnets without any route table
+```
+resources
+| where type == "microsoft.network/virtualnetworks"
+| project vnetName = name, subnets = (properties.subnets)
+| mvexpand subnets
+| extend subnetName = (subnets.name)
+| extend hasRouteTable = isnotnull(subnets.properties.routeTable)
+| where hasRouteTable == 0
+| project vnetName, subnetName
+```
