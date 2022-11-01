@@ -48,5 +48,5 @@ resources
 | extend hasRouteTable = isnotnull(subnets.properties.routeTable)
 | extend subscripitonName = SubName
 | where hasRouteTable == 0
-| project vnetName, subnetName, subscripitonName//, subnets.properties.routeTable
+| project vnetName, subnetName, subscripitonName
 ```
