@@ -118,3 +118,10 @@ Resources
 | where workspaceResourceId != "" and provisioningState == "Succeeded" 
 | project ["NSG with Traffic Analytics"]=targetResourceId
 ```
+
+# TimeGenerated
+```
+Perf
+| where TimeGenerated > ago(30d)
+| count
+```
