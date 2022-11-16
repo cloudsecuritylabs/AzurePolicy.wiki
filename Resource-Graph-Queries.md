@@ -128,4 +128,8 @@ Perf
 Perf
 | where TimeGenerated > now(-30d)
 | count
+
+Perf
+| where TimeGenerated between (ago(30d)..ago(1d))
+| count
 ```
