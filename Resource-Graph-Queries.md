@@ -80,3 +80,15 @@ resources
 | where pe == 'Disabled'
 | project vnetName, subnetName, subscripitonName, pe, Location
 ```
+
+
+# Flow logs with Traffic analysis
+```
+Resources 
+| where type =~ 'Microsoft.Network/networkWatchers/flowlogs' 
+| extend provisioningState = parse_json(properties).provisioningState 
+| extend workspaceResourceId = tostring(parse_json(parse_json(parse_json(properties).flowAnalyticsConfiguration).networkWatcherFlowAnalyticsConfiguration).workspaceResourceId) 
+| extend targetResourceId = tostring(parse_json(properties).targetResourceId) 
+| where workspaceResourceId != "" and provisioningState == "Succeeded" 
+| project ["NSG with Traffic Analytics"]=targetResourceId
+```
