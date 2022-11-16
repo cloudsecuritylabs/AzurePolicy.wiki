@@ -124,4 +124,8 @@ Resources
 Perf
 | where TimeGenerated > ago(30d)
 | count
+
+Perf
+| where TimeGenerated > now(-30d)
+| count
 ```
