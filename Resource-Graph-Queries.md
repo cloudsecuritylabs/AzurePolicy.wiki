@@ -146,4 +146,9 @@ Perf
 | render timechart 
 
 
+UpdateSummary 
+| where TimeGenerated > now(-2d)
+| limit 100
+| project TimeGenerated,TotalUpdatesMissing, SecurityUpdatesMissing, SubscriptionId, Computer
+| summarize by Computer, TotalUpdatesMissing, SubscriptionId
 ```
