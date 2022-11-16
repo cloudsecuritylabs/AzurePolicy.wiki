@@ -132,4 +132,14 @@ Perf
 Perf
 | where TimeGenerated between (ago(30d)..ago(1d))
 | count
+
+Perf
+| where TimeGenerated between (datetime(11-1-2022)..datetime(11-10-2022))
+| count
+```
+
+# Summarize
+```
+
+
 ```
