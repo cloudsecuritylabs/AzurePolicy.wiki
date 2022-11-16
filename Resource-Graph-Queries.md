@@ -140,6 +140,10 @@ Perf
 
 # Summarize
 ```
+Perf
+| where TimeGenerated > now(-90d)
+| summarize count() by bin(TimeGenerated,1d)
+| render timechart 
 
 
 ```
