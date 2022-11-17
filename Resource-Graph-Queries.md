@@ -151,4 +151,10 @@ UpdateSummary
 | limit 100
 | project TimeGenerated,TotalUpdatesMissing, SecurityUpdatesMissing, SubscriptionId, Computer
 | summarize by Computer, TotalUpdatesMissing, SubscriptionId
+
+VMComputer 
+| where TimeGenerated > now(-30d)
+| distinct DisplayName, OperatingSystemFamily, OperatingSystemFullName, TimeGenerated
+| summarize count() by bin(TimeGenerated,1d)
+| render timechart
 ```
