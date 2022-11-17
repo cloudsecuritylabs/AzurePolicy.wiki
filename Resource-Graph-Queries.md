@@ -158,3 +158,11 @@ VMComputer
 | summarize count() by bin(TimeGenerated,1d)
 | render timechart
 ```
+
+# Extend
+```
+Perf 
+| limit 5000
+| extend k8inname = iff(CounterPath contains 'kubernetes', true, false)
+
+```
