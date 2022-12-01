@@ -166,3 +166,18 @@ Perf
 | extend k8inname = iff(CounterPath contains 'kubernetes', true, false)
 
 ```
+
+# Tag KQL
+```
+ResourceContainers
+| where type =~ 'microsoft.resources/subscriptions/resourcegroups'
+| mvexpand tags
+| extend tagKey = tostring(bag_keys(tags)[0])
+| extend tagValue = tostring(tags[tagKey])
+| where tagKey =~ "costcenter"
+| where tagValue !startswith 'XXX'
+| join kind=leftouter (resourcecontainers 
+| where type=='microsoft.resources/subscriptions' 
+| project SubcriptionName=name, subscriptionId) on subscriptionId
+| project SubcriptionName, resourceGroup, tagKey, tagValue
+```
