@@ -1,5 +1,6 @@
 ## Great resources
 * https://www.blueboxes.co.uk/working-with-tags-in-azure-resource-graph-explorer
+* https://learn.microsoft.com/en-us/azure/governance/resource-graph/samples/starter?tabs=azure-cli
 
 # Get subscription list - ID and Name
 ```
