@@ -1,3 +1,6 @@
+## Great resources
+* https://www.blueboxes.co.uk/working-with-tags-in-azure-resource-graph-explorer
+
 # Get subscription list - ID and Name
 ```
     resourcecontainers
