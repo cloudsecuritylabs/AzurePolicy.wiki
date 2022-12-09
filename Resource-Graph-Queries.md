@@ -185,3 +185,15 @@ ResourceContainers
 | project SubcriptionName=name, subscriptionId) on subscriptionId
 | project SubcriptionName, resourceGroup, tagKey, tagValue
 ```
+
+# Back up
+```
+securityresources
+| where type == "microsoft.security/assessments"
+| where properties['displayName'] == "Azure Backup should be enabled for virtual machines"
+| extend recommendationName=properties.displayName,
+    resourceId=properties.resourceDetails.Id,
+    source=properties.resourceDetails.Source,
+    recommendationState=properties.status.code
+    | project subscriptionId, resourceId, recommendationState
+```
