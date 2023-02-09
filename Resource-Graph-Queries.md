@@ -197,3 +197,11 @@ securityresources
     recommendationState=properties.status.code
     | project subscriptionId, resourceId, recommendationState
 ```
+
+# Supported Locations within a Tenant
+```
+Resources
+| join (ResourceContainers | where type=='microsoft.resources/subscriptions' | project SubName=name, subscriptionId) on subscriptionId
+| project-away subscriptionId, subscriptionId1
+| distinct  location
+```
