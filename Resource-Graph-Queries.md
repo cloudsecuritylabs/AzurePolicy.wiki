@@ -205,3 +205,15 @@ Resources
 | project-away subscriptionId, subscriptionId1
 | distinct  location
 ```
+
+# Count of VMs with Defender Standard
+```
+Resources
+| where type == 'microsoft.compute/virtualmachines'
+| summarize resourceCount=count() by subscriptionId
+| join (ResourceContainers | where type=='microsoft.resources/subscriptions' | project SubName=name, subscriptionId) on subscriptionId
+| join (SecurityResources | where type == 'microsoft.security/pricings' and name == 'VirtualMachines' and properties.pricingTier == 'Standard' | project  subscriptionId= subscriptionId, Azure_Defender_plan= name, Status= properties.pricingTier) on subscriptionId
+| project-away subscriptionId, subscriptionId1
+| order by ['Azure_Defender_plan'] desc
+| order by ['resourceCount'] desc
+```
