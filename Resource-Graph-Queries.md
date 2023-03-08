@@ -217,3 +217,16 @@ Resources
 | order by ['Azure_Defender_plan'] desc
 | order by ['resourceCount'] desc
 ```
+
+# Joining
+```
+Resources
+| where type == 'microsoft.compute/virtualmachines'
+| join (ResourceContainers | where type=='microsoft.resources/subscriptions' ) on subscriptionId
+| join (securityresources  | where type=="microsoft.security/assessments") on subscriptionId
+| where ['type'] == 'microsoft.compute/virtualmachines'
+| where properties2['displayName'] contains "Azure Backup"
+| where isempty(tags.backuprequired) or tags.backuprequired=="no"
+| where properties1['managementGroupAncestorsChain'][0]['displayName'] startswith_cs("mg")
+| project name, location, tags.backuprequired, properties2.displayName, properties1['managementGroupAncestorsChain'][0]['displayName']
+```
