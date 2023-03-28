@@ -230,3 +230,8 @@ Resources
 | where properties1['managementGroupAncestorsChain'][0]['displayName'] startswith_cs("mg")
 | project name, location, tags.backuprequired, properties2.displayName, properties1['managementGroupAncestorsChain'][0]['displayName']
 ```
+
+# Identify Azure Defender Storage Plan
+SecurityResources 
+| where type == 'microsoft.security/pricings' and name =='StorageAccounts'
+| project id, properties.pricingTier, properties.subPlan
