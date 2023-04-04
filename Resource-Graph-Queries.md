@@ -235,3 +235,9 @@ Resources
 SecurityResources 
 | where type == 'microsoft.security/pricings' and name =='StorageAccounts'
 | project id, properties.pricingTier, properties.subPlan
+
+# Report on Flowlog Setting, Workspace ID and Traffic Analytics Interval
+resources
+| where type == "microsoft.network/networkwatchers/flowlogs"
+| extend flog=properties['flowAnalyticsConfiguration']['networkWatcherFlowAnalyticsConfiguration']
+| project properties['targetResourceId'], flog['workspaceId'], flog['trafficAnalyticsInterval']
