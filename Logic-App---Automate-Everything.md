@@ -13,15 +13,15 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                     "from": "@variables('ip_master_list')"
                 },
                 "runAfter": {
-                    "For_each_2": [
+                    "For_each_subscription_try_using_ARM_to_list_public_IPs": [
                         "Succeeded"
                     ]
                 },
                 "type": "Table"
             },
-            "For_each_2": {
+            "For_each_subscription_try_using_ARM_to_list_public_IPs": {
                 "actions": {
-                    "For_each_3": {
+                    "For_each_iteration,_update_IP_Master_array": {
                         "actions": {
                             "Append_to_array_variable": {
                                 "inputs": {
@@ -37,8 +37,9 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                             },
                             "Compose": {
                                 "inputs": {
-                                    "id": "@{items('For_each_3')?['id']}",
-                                    "name": " @{items('For_each_3')?['name']}"
+                                    "id": "@{items('For_each_iteration,_update_IP_Master_array')?['id']}",
+                                    "name": " @{items('For_each_iteration,_update_IP_Master_array')?['name']}",
+                                    "properties": "@{items('For_each_iteration,_update_IP_Master_array')?['properties']}"
                                 },
                                 "runAfter": {},
                                 "type": "Compose"
@@ -56,15 +57,15 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                                 "type": "IncrementVariable"
                             }
                         },
-                        "foreach": "@body('List_resources_by_subscription_2')?['value']",
+                        "foreach": "@body('List_resources_by_subscription_-_This_is_Azure_Resource_Manager')?['value']",
                         "runAfter": {
-                            "List_resources_by_subscription_2": [
+                            "List_resources_by_subscription_-_This_is_Azure_Resource_Manager": [
                                 "Succeeded"
                             ]
                         },
                         "type": "Foreach"
                     },
-                    "List_resources_by_subscription_2": {
+                    "List_resources_by_subscription_-_This_is_Azure_Resource_Manager": {
                         "inputs": {
                             "host": {
                                 "connection": {
@@ -72,7 +73,7 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                                 }
                             },
                             "method": "get",
-                            "path": "/subscriptions/@{encodeURIComponent(items('For_each_2')?['subscriptionId'])}/resources",
+                            "path": "/subscriptions/@{encodeURIComponent(items('For_each_subscription_try_using_ARM_to_list_public_IPs')?['subscriptionId'])}/resources",
                             "queries": {
                                 "$filter": "resourcetype eq 'Microsoft.Network/publicIPAddresses'",
                                 "x-ms-api-version": "2016-06-01"
