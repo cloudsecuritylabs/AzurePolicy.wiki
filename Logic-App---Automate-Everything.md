@@ -1,5 +1,7 @@
 # Useful resource when you have many subscriptions
 https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-apps-by-using-array-variable/
+### Format datetime
+https://www.tech-findings.com/2022/05/how-to-get-current-date-in-logic-app.html
 
 # Get Public IP list Logic App
 ```
