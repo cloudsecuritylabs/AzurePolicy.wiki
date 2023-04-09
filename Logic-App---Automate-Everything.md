@@ -1,3 +1,217 @@
 # Useful resource when you have many subscriptions
 https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-apps-by-using-array-variable/
 
+# Get Public IP list Logic App
+```
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Create_CSV_table": {
+                "inputs": {
+                    "format": "CSV",
+                    "from": "@variables('ip_master_list')"
+                },
+                "runAfter": {
+                    "For_each_2": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Table"
+            },
+            "For_each_2": {
+                "actions": {
+                    "For_each_3": {
+                        "actions": {
+                            "Append_to_array_variable": {
+                                "inputs": {
+                                    "name": "ip_master_list",
+                                    "value": "@outputs('Compose')"
+                                },
+                                "runAfter": {
+                                    "Compose": [
+                                        "Succeeded"
+                                    ]
+                                },
+                                "type": "AppendToArrayVariable"
+                            },
+                            "Compose": {
+                                "inputs": {
+                                    "id": "@{items('For_each_3')?['id']}",
+                                    "name": " @{items('For_each_3')?['name']}"
+                                },
+                                "runAfter": {},
+                                "type": "Compose"
+                            },
+                            "Increment_variable": {
+                                "inputs": {
+                                    "name": "ip_counter",
+                                    "value": 1
+                                },
+                                "runAfter": {
+                                    "Append_to_array_variable": [
+                                        "Succeeded"
+                                    ]
+                                },
+                                "type": "IncrementVariable"
+                            }
+                        },
+                        "foreach": "@body('List_resources_by_subscription_2')?['value']",
+                        "runAfter": {
+                            "List_resources_by_subscription_2": [
+                                "Succeeded"
+                            ]
+                        },
+                        "type": "Foreach"
+                    },
+                    "List_resources_by_subscription_2": {
+                        "inputs": {
+                            "host": {
+                                "connection": {
+                                    "name": "@parameters('$connections')['arm']['connectionId']"
+                                }
+                            },
+                            "method": "get",
+                            "path": "/subscriptions/@{encodeURIComponent(items('For_each_2')?['subscriptionId'])}/resources",
+                            "queries": {
+                                "$filter": "resourcetype eq 'Microsoft.Network/publicIPAddresses'",
+                                "x-ms-api-version": "2016-06-01"
+                            }
+                        },
+                        "runAfter": {},
+                        "type": "ApiConnection"
+                    }
+                },
+                "foreach": "@body('List_subscriptions')?['value']",
+                "runAfter": {
+                    "List_subscriptions": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Foreach"
+            },
+            "Initialize_variable": {
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "ip_counter",
+                            "type": "integer",
+                            "value": 0
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Initialize_variable_-_create_an_array": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "InitializeVariable"
+            },
+            "Initialize_variable_-_create_an_array": {
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "ip_master_list",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "runAfter": {},
+                "type": "InitializeVariable"
+            },
+            "List_subscriptions": {
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['arm']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/subscriptions",
+                    "queries": {
+                        "x-ms-api-version": "2016-06-01"
+                    }
+                },
+                "runAfter": {
+                    "Initialize_variable": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection"
+            },
+            "Send_an_email_(V2)": {
+                "inputs": {
+                    "body": {
+                        "Attachments": [
+                            {
+                                "ContentBytes": "@{base64(body('Create_CSV_table'))}",
+                                "Name": "iplist.csv"
+                            }
+                        ],
+                        "Body": "<p>Number of IPs in Tenant @{variables('ip_counter')}<br>\nThis is interesting@{length('ip_master_list')}</p>",
+                        "Importance": "Normal",
+                        "Subject": "IP List ",
+                        "To": "ankan.basu@iqvia.com"
+                    },
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['office365']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "path": "/v2/Mail"
+                },
+                "runAfter": {
+                    "Create_CSV_table": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection"
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "defaultValue": {},
+                "type": "Object"
+            }
+        },
+        "triggers": {
+            "Recurrence": {
+                "evaluatedRecurrence": {
+                    "frequency": "Month",
+                    "interval": 1
+                },
+                "recurrence": {
+                    "frequency": "Month",
+                    "interval": 1
+                },
+                "type": "Recurrence"
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "value": {
+                "arm": {
+                    "connectionId": "/subscriptions/YOURSUBID/resourceGroups/YOUR_RG/providers/Microsoft.Web/connections/arm-1",
+                    "connectionName": "arm-1",
+                    "connectionProperties": {
+                        "authentication": {
+                            "type": "ManagedServiceIdentity"
+                        }
+                    },
+                    "id": "/subscriptions/YOURSUBID/providers/Microsoft.Web/locations/eastus2/managedApis/arm"
+                },
+                "office365": {
+                    "connectionId": "/subscriptions/YOURSUBID/resourceGroups/YOUR_RG/providers/Microsoft.Web/connections/office365",
+                    "connectionName": "office365",
+                    "id": "/subscriptions/YOURSUBID/providers/Microsoft.Web/locations/eastus2/managedApis/office365"
+                }
+            }
+        }
+    }
+}
+```
+
