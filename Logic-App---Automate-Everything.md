@@ -39,7 +39,8 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                                 "inputs": {
                                     "id": "@{items('For_each_iteration,_update_IP_Master_array')?['id']}",
                                     "name": " @{items('For_each_iteration,_update_IP_Master_array')?['name']}",
-                                    "properties": "@{items('For_each_iteration,_update_IP_Master_array')?['properties']}"
+                                    "subscription-name": "@{items('For_each_subscription_try_using_ARM_to_list_public_IPs')?['displayName']}",
+                                    "subscripton-id": "@{items('For_each_subscription_try_using_ARM_to_list_public_IPs')?['subscriptionId']}"
                                 },
                                 "runAfter": {},
                                 "type": "Compose"
@@ -102,7 +103,7 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                     ]
                 },
                 "runAfter": {
-                    "Initialize_variable_-_create_an_array": [
+                    "Initialize_variable_2": [
                         "Succeeded"
                     ]
                 },
@@ -118,6 +119,22 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                     ]
                 },
                 "runAfter": {},
+                "type": "InitializeVariable"
+            },
+            "Initialize_variable_2": {
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "final_ip_detail_array",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Initialize_variable_-_create_an_array": [
+                        "Succeeded"
+                    ]
+                },
                 "type": "InitializeVariable"
             },
             "List_subscriptions": {
@@ -149,9 +166,9 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                                 "Name": "iplist.csv"
                             }
                         ],
-                        "Body": "<p>Number of IPs in Tenant @{variables('ip_counter')}<br>\nThis is interesting@{length('ip_master_list')}</p>",
+                        "Body": "<p>The total numeber of public IPs in the IQVIA tenant is: @{variables('ip_counter')} as of @{utcNow()}<br>\n</p>",
                         "Importance": "Normal",
-                        "Subject": "IP List ",
+                        "Subject": "Public IP List - IQVIA Tenant @{utcNow()} ",
                         "To": "ankan.basu@iqvia.com"
                     },
                     "host": {
