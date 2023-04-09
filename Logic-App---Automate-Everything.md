@@ -166,10 +166,10 @@ https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-
                                 "Name": "iplist.csv"
                             }
                         ],
-                        "Body": "<p>The total numeber of public IPs in the IQVIA tenant is: @{variables('ip_counter')} as of @{utcNow()}<br>\n</p>",
+                        "Body": "<p>The total number of public IPs in the YOUR tenant is: @{variables('ip_counter')} as of @{utcNow()}<br>\n</p>",
                         "Importance": "Normal",
-                        "Subject": "Public IP List - IQVIA Tenant @{utcNow()} ",
-                        "To": "ankan.basu@iqvia.com"
+                        "Subject": "Public IP List - YOUR Tenant @{utcNow()} ",
+                        "To": "your.email@your.com"
                     },
                     "host": {
                         "connection": {
