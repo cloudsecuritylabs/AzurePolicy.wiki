@@ -237,3 +237,232 @@ https://powerusers.microsoft.com/t5/Building-Flows/GET-Restful-API-Loop-through-
 }
 ```
 
+# Get VM list for a Tenant
+```
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "actions": {
+            "Create_CSV_table": {
+                "inputs": {
+                    "format": "CSV",
+                    "from": "@variables('vm_array')"
+                },
+                "runAfter": {
+                    "For_each": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Table"
+            },
+            "For_each": {
+                "actions": {
+                    "For_each_VMs_in_a_subscription": {
+                        "actions": {
+                            "Append_to_array_variable": {
+                                "inputs": {
+                                    "name": "vm_array",
+                                    "value": "@outputs('Compose')"
+                                },
+                                "runAfter": {
+                                    "Compose": [
+                                        "Succeeded"
+                                    ]
+                                },
+                                "type": "AppendToArrayVariable"
+                            },
+                            "Compose": {
+                                "inputs": {
+                                    "id": "@{items('For_each_VMs_in_a_subscription')?['id']}",
+                                    "location": "@{items('For_each_VMs_in_a_subscription')?['location']}",
+                                    "name": " @{items('For_each_VMs_in_a_subscription')?['name']}",
+                                    "publisher": "@{items('For_each_VMs_in_a_subscription')?['plan']?['publisher']}",
+                                    "subscription-name": "@{items('For_each')?['displayName']}",
+                                    "subscripton-id": "@{items('For_each')?['subscriptionId']}",
+                                    "type": "@{items('For_each_VMs_in_a_subscription')?['type']}"
+                                },
+                                "runAfter": {},
+                                "type": "Compose"
+                            },
+                            "Increment_variable": {
+                                "inputs": {
+                                    "name": "vm_counter",
+                                    "value": 1
+                                },
+                                "runAfter": {
+                                    "Append_to_array_variable": [
+                                        "Succeeded"
+                                    ]
+                                },
+                                "type": "IncrementVariable"
+                            }
+                        },
+                        "foreach": "@body('List_resources_by_subscription')?['value']",
+                        "runAfter": {
+                            "List_resources_by_subscription": [
+                                "Succeeded"
+                            ]
+                        },
+                        "type": "Foreach"
+                    },
+                    "List_resources_by_subscription": {
+                        "inputs": {
+                            "host": {
+                                "connection": {
+                                    "name": "@parameters('$connections')['arm_2']['connectionId']"
+                                }
+                            },
+                            "method": "get",
+                            "path": "/subscriptions/@{encodeURIComponent(items('For_each')?['subscriptionId'])}/resources",
+                            "queries": {
+                                "$filter": "resourcetype eq 'Microsoft.Compute/virtualMachines'",
+                                "x-ms-api-version": "2016-06-01"
+                            }
+                        },
+                        "runAfter": {},
+                        "type": "ApiConnection"
+                    }
+                },
+                "foreach": "@body('List_subscriptions')?['value']",
+                "runAfter": {
+                    "List_subscriptions": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Foreach"
+            },
+            "Initialize_variable_-_array_to_store_VMs": {
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "vm_array",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "runAfter": {},
+                "type": "InitializeVariable"
+            },
+            "Initialize_variable_-_integer_to_store_count_of_VMs": {
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "vm_counter",
+                            "type": "integer",
+                            "value": 0
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Initialize_variable_-_array_to_store_VMs": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "InitializeVariable"
+            },
+            "List_subscriptions": {
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['arm_2']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/subscriptions",
+                    "queries": {
+                        "x-ms-api-version": "2016-06-01"
+                    }
+                },
+                "runAfter": {
+                    "Initialize_variable_-_integer_to_store_count_of_VMs": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection"
+            },
+            "Send_an_email_(V2)": {
+                "inputs": {
+                    "body": {
+                        "Attachments": [
+                            {
+                                "ContentBytes": "@{base64(body('Create_CSV_table'))}",
+                                "Name": "vmreport.csv"
+                            }
+                        ],
+                        "Body": "<p>test VM</p>",
+                        "Importance": "Normal",
+                        "Subject": "VM test report",
+                        "To": "your@email.com"
+                    },
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['office365']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "path": "/v2/Mail"
+                },
+                "runAfter": {
+                    "Create_CSV_table": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection"
+            }
+        },
+        "contentVersion": "1.0.0.0",
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "defaultValue": {},
+                "type": "Object"
+            }
+        },
+        "triggers": {
+            "Recurrence": {
+                "evaluatedRecurrence": {
+                    "frequency": "Week",
+                    "interval": 1,
+                    "schedule": {
+                        "weekDays": [
+                            "Monday"
+                        ]
+                    }
+                },
+                "recurrence": {
+                    "frequency": "Week",
+                    "interval": 1,
+                    "schedule": {
+                        "weekDays": [
+                            "Monday"
+                        ]
+                    }
+                },
+                "type": "Recurrence"
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "value": {
+                "arm_2": {
+                    "connectionId": "/subscriptions/YOURSUB/resourceGroups/YOUR_RG/providers/Microsoft.Web/connections/arm-3",
+                    "connectionName": "arm-3",
+                    "connectionProperties": {
+                        "authentication": {
+                            "type": "ManagedServiceIdentity"
+                        }
+                    },
+                    "id": "/subscriptions/YOURSUB/providers/Microsoft.Web/locations/eastus2/managedApis/arm"
+                },
+                "office365": {
+                    "connectionId": "/subscriptions/YOURSUB/resourceGroups/YOUR_RG/providers/Microsoft.Web/connections/office365",
+                    "connectionName": "office365",
+                    "id": "/subscriptions/YOURSUB/providers/Microsoft.Web/locations/eastus2/managedApis/office365"
+                }
+            }
+        }
+    }
+}
+
+```
