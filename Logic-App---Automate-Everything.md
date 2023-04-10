@@ -2,6 +2,8 @@
 https://adatis.co.uk/converting-json-with-nested-arrays-into-csv-in-azure-logic-apps-by-using-array-variable/
 ### Format datetime
 https://www.tech-findings.com/2022/05/how-to-get-current-date-in-logic-app.html
+### Loop over
+https://powerusers.microsoft.com/t5/Building-Flows/GET-Restful-API-Loop-through-offset-requests/m-p/827130#M115608
 
 # Get Public IP list Logic App
 ```
