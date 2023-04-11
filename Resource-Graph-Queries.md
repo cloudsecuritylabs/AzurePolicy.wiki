@@ -2,6 +2,15 @@
 * https://www.blueboxes.co.uk/working-with-tags-in-azure-resource-graph-explorer
 * https://learn.microsoft.com/en-us/azure/governance/resource-graph/samples/starter?tabs=azure-cli
 
+# Get Azure VM details - OS, Version, Type with subscription name with a join!
+```
+Resources
+| join kind=leftouter (ResourceContainers | where type=='microsoft.resources/subscriptions' | project SubName=name, subscriptionId) on subscriptionId
+| where type =~ 'Microsoft.Compute/virtualMachines'
+//| extend os = tostring(split(properties['storageProfile']['imageReference']['id'],'/')[(-1)])
+| project name, subscriptionId, SubName, properties['storageProfile']['osDisk']['osType'], properties['extended']['instanceView']['osName'], properties['extended']['instanceView']['osVersion']
+```
+
 # Get subscription list - ID and Name
 ```
     resourcecontainers
