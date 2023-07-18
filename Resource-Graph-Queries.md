@@ -250,3 +250,13 @@ resources
 | where type == "microsoft.network/networkwatchers/flowlogs"
 | extend flog=properties['flowAnalyticsConfiguration']['networkWatcherFlowAnalyticsConfiguration']
 | project properties['targetResourceId'], flog['workspaceId'], flog['trafficAnalyticsInterval']
+
+
+# Report from an Assignment
+```
+PolicyResources
+| where properties.policyAssignmentId == '/providers/microsoft.management/managementgroups/mg/providers/microsoft.authorization/policyassignments/d8a6f2d1e1f2473db3e296cb'
+| where type == 'microsoft.policyinsights/policystates'
+| where properties.complianceState == 'NonCompliant'
+| extend NonCompliantResourceId = properties.resourceId, PolicyAssignmentName = properties.policyAssignmentName
+```
