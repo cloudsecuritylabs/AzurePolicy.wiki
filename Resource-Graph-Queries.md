@@ -278,6 +278,14 @@ SecurityResources | where type == 'microsoft.security/pricings'
 | project subscriptionId, name, properties.pricingTier
 ```
 
+# Count of containers
+```
+SecurityResources | where type == 'microsoft.security/pricings'
+//| distinct  name
+| where name =='Containers' and properties.pricingTier == 'Standard'
+| project subscriptionId, name, properties.pricingTier
+```
+
 # Enable/Disable MSFT defender:
 ```
 Set-AzSecurityPricing -Name "VirtualMachines" -PricingTier "Standard"
