@@ -286,6 +286,14 @@ SecurityResources | where type == 'microsoft.security/pricings'
 | project subscriptionId, name, properties.pricingTier
 ```
 
+# Kubernetes service - Defender
+```
+SecurityResources | where type == 'microsoft.security/pricings'
+//| distinct  name
+| where name =='KubernetesService' and properties.pricingTier == 'Standard'
+| project subscriptionId, name, properties.pricingTier
+```
+
 # Enable/Disable MSFT defender:
 ```
 Set-AzSecurityPricing -Name "VirtualMachines" -PricingTier "Standard"
