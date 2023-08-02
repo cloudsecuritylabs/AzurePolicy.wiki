@@ -305,5 +305,6 @@ SecurityResources | where type == 'microsoft.security/pricings'
 # Enable/Disable MSFT defender:
 ```
 Set-AzSecurityPricing -Name "VirtualMachines" -PricingTier "Standard"
+https://learn.microsoft.com/en-us/azure/defender-for-cloud/powershell-onboarding
 ```
 
