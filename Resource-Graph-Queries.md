@@ -270,3 +270,15 @@ PolicyResources
 | extend vmname=tostring(split(tostring(properties.resourceId), "/")[-1])
 | distinct vmname
 ```
+
+# Count of containerRegistry Defender with Standard plan
+```
+SecurityResources | where type == 'microsoft.security/pricings'
+| where name =='ContainerRegistry' and properties.pricingTier == 'Standard'
+| project subscriptionId, name, properties.pricingTier
+```
+
+# Enable/Disable MSFT defender:
+```
+Set-AzSecurityPricing -Name "VirtualMachines" -PricingTier "Standard"
+```
