@@ -308,3 +308,10 @@ Set-AzSecurityPricing -Name "VirtualMachines" -PricingTier "Standard"
 https://learn.microsoft.com/en-us/azure/defender-for-cloud/powershell-onboarding
 ```
 
+# Azure Diagnostic logs -- got to LA for this one
+```
+// | distinct _ResourceId
+AzureDiagnostics
+| distinct ResourceId
+| limit 50
+```
