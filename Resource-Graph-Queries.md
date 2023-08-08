@@ -315,3 +315,10 @@ AzureDiagnostics
 | distinct ResourceId
 | limit 50
 ```
+
+# Split
+```
+AzureDiagnostics
+| where ResourceType == "WORKFLOWS/RUNS/ACTIONS"
+| distinct tostring(split(_ResourceId,"runs")[(0)])
+```
